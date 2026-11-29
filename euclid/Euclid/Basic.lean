@@ -10,7 +10,7 @@ in non-Euclidean geometry too.
 
 namespace TarskiPlane
 
-variable {P : Type u} [TarskiPlane P] {a b c d e f q x y : P}
+variable {P : Type u} [Geometry P] [TarskiPlane P] {a b c d e f q x y : P}
 
 /-! ## Segment congruence behaves like equality of lengths -/
 
