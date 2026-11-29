@@ -5,195 +5,204 @@ import Euclid.Ch3Betweenness
 
 Two new notions, both *defined* from the primitives:
 
-* `△ a b c ≅ △ a' b' c'` — the triangles have matching sides (SSS)
-* `Col a b c` — the three points lie on one line
+* `△ABC ≅ △A'B'C'` — the triangles have matching sides (SSS)
+* `Col A B C` — the three points lie on one line
 -/
 
 namespace TarskiPlane
 
-variable {P : Type u} [Geometry P] [TarskiPlane P]
-variable {a b c d p q a' b' c' d' : P}
+variable {Point : Type u} [Geometry Point] [TarskiPlane Point]
+variable {A B C D P Q A' B' C' D' : Point}
 
 /-! ## Inner five-segment theorem -/
 
-/-- **Satz 4.2** Inner five-segment: like axiom A5, but with the middle point `b`
-known only through its distance to `c`.
+/-- **Satz 4.2** Inner five-segment: like axiom A5, but with the middle point `B`
+known only through its distance to `C`.
 
-    a ──── b ──── c          a' ──── b' ──── c'
+    A ──── B ──── C          A' ──── B' ──── C'
      ╲            │            ╲              │
       ╲           │             ╲             │
-        ──────── d                ───────── d'
+        ──────── D                ───────── D'
 -/
-theorem inner_five_segment (hb : a ─ b ─ c) (hb' : a' ─ b' ─ c')
-    (hac : a c ≅ a' c') (hbc : b c ≅ b' c')
-    (had : a d ≅ a' d') (hcd : c d ≅ c' d') : b d ≅ b' d' := by
-  by_cases hac0 : a = c
-  · -- Degenerate case: `a = c`, so everything collapses onto `a` and `a'`.
+theorem inner_five_segment (hb : A ─ B ─ C) (hb' : A' ─ B' ─ C')
+    (hac : AC ≅ A'C') (hbc : BC ≅ B'C')
+    (had : AD ≅ A'D') (hcd : CD ≅ C'D') : BD ≅ B'D' := by
+  by_cases hac0 : A = C
+  · -- Degenerate case: `A = C`, so everything collapses onto `A` and `A'`.
     subst hac0
-    obtain rfl := bet_identity a b hb
+    obtain rfl := bet_identity A B hb
     obtain rfl := cong_reverse_identity hac
-    obtain rfl := bet_identity a' b' hb'
+    obtain rfl := bet_identity A' B' hb'
     exact had
-  · -- Extend `ac` past `c` to `e`, and `a'c'` past `c'` to `e'`, both by length `ac`.
-    obtain ⟨e, hace, hce⟩ := segment_construction c a c a
-    obtain ⟨e', hace', hce'⟩ := segment_construction c' a c a'
-    have hce_ce' : c e ≅ c' e' := cong_trans hce (cong_symm hce')
-    -- Five-segment on (a─c─e, d) and (a'─c'─e', d') gives `ed ≅ e'd'`.
-    have hed : e d ≅ e' d' :=
-      five_segment a c e d a' c' e' d' hac0 hace hace' hac hce_ce' had hcd
-    -- `e ≠ c`, since `ce` is as long as `ac`, which is nonzero.
-    have hec : e ≠ c := fun h => hac0 (by subst h; exact cong_reverse_identity hce)
-    -- Now look from `e`: we have `e ─ c ─ b` on both sides.
-    have hecb : e ─ c ─ b := bet_symm (bet_exchange_right hb hace)
-    have hecb' : e' ─ c' ─ b' := bet_symm (bet_exchange_right hb' hace')
-    -- Five-segment on (e─c─b, d) and (e'─c'─b', d') gives `bd ≅ b'd'`.
-    exact five_segment e c b d e' c' b' d' hec hecb hecb'
+  · -- Extend `AC` past `C` to `E`, and `A'C'` past `C'` to `E'`, both by length `AC`.
+    obtain ⟨E, hace, hce⟩ := segment_construction C A C A
+    obtain ⟨E', hace', hce'⟩ := segment_construction C' A C A'
+    have hce_ce' : CE ≅ C'E' := cong_trans hce (cong_symm hce')
+    -- Five-segment on (A─C─E, D) and (A'─C'─E', D') gives `ED ≅ E'D'`.
+    have hed : ED ≅ E'D' :=
+      five_segment A C E D A' C' E' D' hac0 hace hace' hac hce_ce' had hcd
+    -- `E ≠ C`, since `CE` is as long as `AC`, which is nonzero.
+    have hec : E ≠ C := fun h => hac0 (by subst h; exact cong_reverse_identity hce)
+    -- Now look from `E`: we have `E ─ C ─ B` on both sides.
+    have hecb : E ─ C ─ B := bet_symm (bet_exchange_right hb hace)
+    have hecb' : E' ─ C' ─ B' := bet_symm (bet_exchange_right hb' hace')
+    -- Five-segment on (E─C─B, D) and (E'─C'─B', D') gives `BD ≅ B'D'`.
+    exact five_segment E C B D E' C' B' D' hec hecb hecb'
       (cong_comm hce_ce') (cong_comm hbc) hed hcd
 
-/-- **Satz 4.3** If `b` is between `a, c` and `b'` between `a', c'`, matching whole
+/-- **Satz 4.3** If `B` is between `A, C` and `B'` between `A', C'`, matching whole
 segments and matching right parts give matching left parts. -/
-theorem segment_subtraction (hb : a ─ b ─ c) (hb' : a' ─ b' ─ c')
-    (hac : a c ≅ a' c') (hbc : b c ≅ b' c') : a b ≅ a' b' :=
-  -- Inner five-segment with `d := a`.
-  cong_comm (inner_five_segment hb hb' hac hbc (cong_trivial a a') (cong_comm hac))
+theorem segment_subtraction (hb : A ─ B ─ C) (hb' : A' ─ B' ─ C')
+    (hac : AC ≅ A'C') (hbc : BC ≅ B'C') : AB ≅ A'B' :=
+  -- Inner five-segment with `D := A`.
+  cong_comm (inner_five_segment hb hb' hac hbc (cong_trivial A A') (cong_comm hac))
 
 /-! ## Congruent triangles -/
 
-/-- Triangles `abc` and `a'b'c'` have pairwise congruent sides. -/
-def Cong3 (a b c a' b' c' : P) : Prop :=
-  a b ≅ a' b' ∧ a c ≅ a' c' ∧ b c ≅ b' c'
+/-- Triangles `ABC` and `A'B'C'` have pairwise congruent sides. -/
+def Cong3 (A B C A' B' C' : Point) : Prop :=
+  AB ≅ A'B' ∧ AC ≅ A'C' ∧ BC ≅ B'C'
 
-/-- `△ a b c ≅ △ a' b' c'` : the triangles have matching sides. -/
-syntax:50 "△" term:max term:max term:max " ≅ " "△" term:max term:max colGt term:max : term
+/-- `△ABC ≅ △A'B'C'` : the triangles have matching sides. -/
+syntax:50 "△" ident " ≅ " "△" ident : term
 macro_rules
-  | `(△ $a $b $c ≅ △ $a' $b' $c') => `(TarskiPlane.Cong3 $a $b $c $a' $b' $c')
+  | `(△ $s:ident ≅ △ $t:ident) => do
+    let p ← PointNames.expand s 3
+    let q ← PointNames.expand t 3
+    `(TarskiPlane.Cong3 $(p[0]!) $(p[1]!) $(p[2]!) $(q[0]!) $(q[1]!) $(q[2]!))
 
+/-- Display `Cong3 A B C A' B' C'` as `△ABC ≅ △A'B'C'` in goals. -/
 @[app_unexpander TarskiPlane.Cong3]
 def unexpandCong3 : Lean.PrettyPrinter.Unexpander
-  | `($_ $a $b $c $a' $b' $c') => `(△ $a $b $c ≅ △ $a' $b' $c')
+  | `($_ $a $b $c $a' $b' $c') =>
+    match PointNames.join #[a, b, c], PointNames.join #[a', b', c'] with
+    | some s, some t => `(△ $s:ident ≅ △ $t:ident)
+    | _, _ => throw ()
   | _ => throw ()
 
-theorem cong3_refl (a b c : P) : △ a b c ≅ △ a b c :=
-  ⟨cong_refl a b, cong_refl a c, cong_refl b c⟩
+theorem cong3_refl (A B C : Point) : △ABC ≅ △ABC :=
+  ⟨cong_refl A B, cong_refl A C, cong_refl B C⟩
 
-theorem cong3_symm (h : △ a b c ≅ △ a' b' c') : △ a' b' c' ≅ △ a b c :=
+theorem cong3_symm (h : △ABC ≅ △A'B'C') : △A'B'C' ≅ △ABC :=
   ⟨cong_symm h.1, cong_symm h.2.1, cong_symm h.2.2⟩
 
 /-- Relabel both triangles the same way: rotate the corners. -/
-theorem cong3_rotate (h : △ a b c ≅ △ a' b' c') : △ b c a ≅ △ b' c' a' :=
+theorem cong3_rotate (h : △ABC ≅ △A'B'C') : △BCA ≅ △B'C'A' :=
   ⟨h.2.2, cong_comm h.1, cong_comm h.2.1⟩
 
 /-- Relabel both triangles the same way: swap the first two corners. -/
-theorem cong3_swap12 (h : △ a b c ≅ △ a' b' c') : △ b a c ≅ △ b' a' c' :=
+theorem cong3_swap12 (h : △ABC ≅ △A'B'C') : △BAC ≅ △B'A'C' :=
   ⟨cong_comm h.1, h.2.2, h.2.1⟩
 
 /-- Relabel both triangles the same way: swap the last two corners. -/
-theorem cong3_swap23 (h : △ a b c ≅ △ a' b' c') : △ a c b ≅ △ a' c' b' :=
+theorem cong3_swap23 (h : △ABC ≅ △A'B'C') : △ACB ≅ △A'C'B' :=
   ⟨h.2.1, h.1, cong_comm h.2.2⟩
 
-/-- **Satz 4.5** A segment `a'c'` as long as `ac` contains a copy of any point `b`
-between `a` and `c`. -/
-theorem exists_cong3_of_bet (hb : a ─ b ─ c) (hac : a c ≅ a' c') :
-    ∃ b', a' ─ b' ─ c' ∧ △ a b c ≅ △ a' b' c' := by
-  -- Pick `x` beyond `a'`, on the far side from `c'`.
-  obtain ⟨x, hc'a'x, ha'x⟩ := exists_extension c' a'
-  -- Measure off `a'b' ≅ ab` from `a'` (away from `x`), then `b'c'' ≅ bc` from `b'`.
-  obtain ⟨b', hxa'b', ha'b'⟩ := segment_construction a' a b x
-  obtain ⟨c'', hxb'c'', hb'c''⟩ := segment_construction b' b c x
-  have ha'b'c'' : a' ─ b' ─ c'' := bet_exchange_right hxa'b' hxb'c''
-  have hxa'c'' : x ─ a' ─ c'' := bet_exchange_outer hxa'b' hxb'c''
-  -- By segment addition, `a'c''` is as long as `ac` …
-  have ha'c'' : a' c'' ≅ a c :=
+/-- **Satz 4.5** A segment `A'C'` as long as `AC` contains a copy of any point `B`
+between `A` and `C`. -/
+theorem exists_cong3_of_bet (hb : A ─ B ─ C) (hac : AC ≅ A'C') :
+    ∃ B', A' ─ B' ─ C' ∧ △ABC ≅ △A'B'C' := by
+  -- Pick `X` beyond `A'`, on the far side from `C'`.
+  obtain ⟨X, hc'a'x, ha'x⟩ := exists_extension C' A'
+  -- Measure off `A'B' ≅ AB` from `A'` (away from `X`), then `B'C'' ≅ BC` from `B'`.
+  obtain ⟨B', hxa'b', ha'b'⟩ := segment_construction A' A B X
+  obtain ⟨C'', hxb'c'', hb'c''⟩ := segment_construction B' B C X
+  have ha'b'c'' : A' ─ B' ─ C'' := bet_exchange_right hxa'b' hxb'c''
+  have hxa'c'' : X ─ A' ─ C'' := bet_exchange_outer hxa'b' hxb'c''
+  -- By segment addition, `A'C''` is as long as `AC` …
+  have ha'c'' : A'C'' ≅ AC :=
     segment_addition ha'b'c'' hb ha'b' hb'c''
-  -- … and so is `a'c'`, both measured from `a'` away from `x`. So `c'' = c'`.
-  obtain rfl : c'' = c' :=
+  -- … and so is `A'C'`, both measured from `A'` away from `X`. So `C'' = C'`.
+  obtain rfl : C'' = C' :=
     construction_unique (Ne.symm ha'x) hxa'c'' ha'c'' (bet_symm hc'a'x) (cong_symm hac)
-  exact ⟨b', ha'b'c'', cong_symm ha'b', hac, cong_symm hb'c''⟩
+  exact ⟨B', ha'b'c'', cong_symm ha'b', hac, cong_symm hb'c''⟩
 
 /-- **Satz 4.6** Congruent triangles preserve betweenness. -/
-theorem bet_of_cong3 (hb : a ─ b ─ c) (h : △ a b c ≅ △ a' b' c') : a' ─ b' ─ c' := by
-  -- Copy `b` onto `a'c'` as `b''`.
-  obtain ⟨b'', hb'', h''⟩ := exists_cong3_of_bet hb h.2.1
-  -- `b''` and `b'` have the same distances to `a'` and `c'`.
-  have ha : a' b'' ≅ a' b' := cong_trans (cong_symm h''.1) h.1
-  have hc : b'' c' ≅ b' c' := cong_trans (cong_symm h''.2.2) h.2.2
-  -- Inner five-segment, with `d` the two candidate points, shows `b''b' ` has length 0.
-  have : b'' b'' ≅ b'' b' :=
-    inner_five_segment hb'' hb'' (cong_refl a' c') (cong_refl b'' c') ha (cong_comm hc)
+theorem bet_of_cong3 (hb : A ─ B ─ C) (h : △ABC ≅ △A'B'C') : A' ─ B' ─ C' := by
+  -- Copy `B` onto `A'C'` as `B''`.
+  obtain ⟨B'', hb'', h''⟩ := exists_cong3_of_bet hb h.2.1
+  -- `B''` and `B'` have the same distances to `A'` and `C'`.
+  have ha : A'B'' ≅ A'B' := cong_trans (cong_symm h''.1) h.1
+  have hc : B''C' ≅ B'C' := cong_trans (cong_symm h''.2.2) h.2.2
+  -- Inner five-segment, with `D` the two candidate points, shows `B''B'` has length 0.
+  have : B''B'' ≅ B''B' :=
+    inner_five_segment hb'' hb'' (cong_refl A' C') (cong_refl B'' C') ha (cong_comm hc)
   obtain rfl := cong_reverse_identity this
   exact hb''
 
 /-! ## Collinearity -/
 
-/-- `a`, `b`, `c` lie on one line: one of them is between the other two. -/
-def Col (a b c : P) : Prop :=
-  a ─ b ─ c ∨ b ─ c ─ a ∨ c ─ a ─ b
+/-- `A`, `B`, `C` lie on one line: one of them is between the other two. -/
+def Col (A B C : Point) : Prop :=
+  A ─ B ─ C ∨ B ─ C ─ A ∨ C ─ A ─ B
 
+omit [TarskiPlane Point] in
 /-- **Satz 4.11** Collinearity doesn't depend on the order of the points. -/
-theorem col_rotate (h : Col a b c) : Col b c a := by
+theorem col_rotate (h : Col A B C) : Col B C A := by
   rcases h with h | h | h
   · exact Or.inr (Or.inr h)
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
 
-theorem col_swap23 (h : Col a b c) : Col a c b := by
+theorem col_swap23 (h : Col A B C) : Col A C B := by
   rcases h with h | h | h
   · exact Or.inr (Or.inl (bet_symm h))
   · exact Or.inl (bet_symm h)
   · exact Or.inr (Or.inr (bet_symm h))
 
-theorem col_swap12 (h : Col a b c) : Col b a c :=
+theorem col_swap12 (h : Col A B C) : Col B A C :=
   col_swap23 (col_rotate h)
 
-theorem col_swap13 (h : Col a b c) : Col c b a :=
+theorem col_swap13 (h : Col A B C) : Col C B A :=
   col_swap23 (col_rotate (col_rotate h))
 
 /-- **Satz 4.12** Two equal points are always collinear with a third. -/
-theorem col_trivial (a b : P) : Col a a b :=
-  Or.inl (bet_trivial_left a b)
+theorem col_trivial (A B : Point) : Col A A B :=
+  Or.inl (bet_trivial_left A B)
 
-theorem col_of_bet (h : a ─ b ─ c) : Col a b c := Or.inl h
+omit [TarskiPlane Point] in
+theorem col_of_bet (h : A ─ B ─ C) : Col A B C := Or.inl h
 
 /-- **Satz 4.13** Congruent triangles preserve collinearity. -/
-theorem col_of_cong3 (hc : Col a b c) (h : △ a b c ≅ △ a' b' c') : Col a' b' c' := by
+theorem col_of_cong3 (hc : Col A B C) (h : △ABC ≅ △A'B'C') : Col A' B' C' := by
   rcases hc with h₁ | h₁ | h₁
   · exact Or.inl (bet_of_cong3 h₁ h)
   · exact Or.inr (Or.inl (bet_of_cong3 h₁ (cong3_rotate h)))
   · exact Or.inr (Or.inr (bet_of_cong3 h₁ (cong3_rotate (cong3_rotate h))))
 
 /-- **Satz 4.16** Five-segment theorem for collinear points in any order. -/
-theorem five_segment_col (hc : Col a b c) (h : △ a b c ≅ △ a' b' c')
-    (had : a d ≅ a' d') (hbd : b d ≅ b' d') (hab : a ≠ b) : c d ≅ c' d' := by
+theorem five_segment_col (hc : Col A B C) (h : △ABC ≅ △A'B'C')
+    (had : AD ≅ A'D') (hbd : BD ≅ B'D') (hab : A ≠ B) : CD ≅ C'D' := by
   rcases hc with h₁ | h₁ | h₁
-  · -- `a ─ b ─ c`: axiom A5 directly.
-    exact five_segment a b c d a' b' c' d' hab h₁ (bet_of_cong3 h₁ h) h.1 h.2.2 had hbd
-  · -- `b ─ c ─ a`: `c` is inside segment `ab`; use the inner five-segment theorem.
-    have h' : △ a c b ≅ △ a' c' b' := cong3_swap23 h
-    have hacb : a ─ c ─ b := bet_symm h₁
+  · -- `A ─ B ─ C`: axiom A5 directly.
+    exact five_segment A B C D A' B' C' D' hab h₁ (bet_of_cong3 h₁ h) h.1 h.2.2 had hbd
+  · -- `B ─ C ─ A`: `C` is inside segment `AB`; use the inner five-segment theorem.
+    have h' : △ACB ≅ △A'C'B' := cong3_swap23 h
+    have hacb : A ─ C ─ B := bet_symm h₁
     exact inner_five_segment hacb (bet_of_cong3 hacb h') h.1 (cong_comm h.2.2) had hbd
-  · -- `c ─ a ─ b`: read it as `b ─ a ─ c`, then A5 from `b`.
-    have h' : △ b a c ≅ △ b' a' c' := cong3_swap12 h
-    have hbac : b ─ a ─ c := bet_symm h₁
-    exact five_segment b a c d b' a' c' d' (Ne.symm hab) hbac (bet_of_cong3 hbac h')
+  · -- `C ─ A ─ B`: read it as `B ─ A ─ C`, then A5 from `B`.
+    have h' : △BAC ≅ △B'A'C' := cong3_swap12 h
+    have hbac : B ─ A ─ C := bet_symm h₁
+    exact five_segment B A C D B' A' C' D' (Ne.symm hab) hbac (bet_of_cong3 hbac h')
       (cong_comm h.1) h.2.1 hbd had
 
-/-- **Satz 4.17** A point on line `ab` is determined by its distances to `a` and `b`:
-if `p` and `q` are equally far from `a`, and from `b`, then also from any `c` on `ab`. -/
-theorem cong_of_col (hab : a ≠ b) (hc : Col a b c)
-    (hp : a p ≅ a q) (hq : b p ≅ b q) : c p ≅ c q :=
-  five_segment_col hc (cong3_refl a b c) hp hq hab
+/-- **Satz 4.17** A point on line `AB` is determined by its distances to `A` and `B`:
+if `P` and `Q` are equally far from `A`, and from `B`, then also from any `C` on `AB`. -/
+theorem cong_of_col (hab : A ≠ B) (hc : Col A B C)
+    (hp : AP ≅ AQ) (hq : BP ≅ BQ) : CP ≅ CQ :=
+  five_segment_col hc (cong3_refl A B C) hp hq hab
 
-/-- **Satz 4.18** A point on line `ab` is pinned down by its distances to `a` and `b`. -/
-theorem eq_of_col_cong (hab : a ≠ b) (hc : Col a b c)
-    (ha : a c ≅ a c') (hb : b c ≅ b c') : c = c' :=
+/-- **Satz 4.18** A point on line `AB` is pinned down by its distances to `A` and `B`. -/
+theorem eq_of_col_cong (hab : A ≠ B) (hc : Col A B C)
+    (ha : AC ≅ AC') (hb : BC ≅ BC') : C = C' :=
   cong_reverse_identity (cong_of_col hab hc ha hb)
 
-/-- **Satz 4.19** A point between `a` and `b` is pinned down by its distances to them. -/
-theorem eq_of_bet_cong (hc : a ─ c ─ b) (ha : a c ≅ a c') (hb : b c ≅ b c') : c = c' := by
-  by_cases hab : a = b
-  · -- `c` is between `a` and `a`, so `c = a`; then `aa ≅ ac'` forces `c' = a` too.
+/-- **Satz 4.19** A point between `A` and `B` is pinned down by its distances to them. -/
+theorem eq_of_bet_cong (hc : A ─ C ─ B) (ha : AC ≅ AC') (hb : BC ≅ BC') : C = C' := by
+  by_cases hab : A = B
+  · -- `C` is between `A` and `A`, so `C = A`; then `AA ≅ AC'` forces `C' = A` too.
     subst hab
-    obtain rfl := bet_identity a c hc
+    obtain rfl := bet_identity A C hc
     exact cong_reverse_identity ha
   · exact eq_of_col_cong hab (Or.inr (Or.inl (bet_symm hc))) ha hb
 

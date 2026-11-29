@@ -1,10 +1,12 @@
+import Euclid.PointNames
+
 /-!
 # Tarski's axioms for plane Euclidean geometry
 
 Points are the only objects. There are two undefined relations between them:
 
-* `a ─ b ─ c`  —  *b lies between a and c* (on the segment, endpoints allowed)
-* `a b ≅ c d`  —  *segment ab has the same length as segment cd*
+* `A ─ B ─ C`  —  *B lies between A and C* (on the segment, endpoints allowed)
+* `AB ≅ CD`    —  *segment AB has the same length as segment CD*
 
 Nothing else is assumed: no lines, no angles, no numbers. All meaning
 comes from the axioms below. (Tarski's continuity axiom is omitted.)
@@ -15,74 +17,85 @@ universe u
 /-! ## The two primitive relations -/
 
 /-- A type of points equipped with betweenness and congruence. -/
-class Geometry (P : Type u) where
-  /-- `b` lies between `a` and `c`. Written `a ─ b ─ c`. -/
-  Bet  : P → P → P → Prop
-  /-- Segment `ab` is as long as segment `cd`. Written `a b ≅ c d`. -/
-  Cong : P → P → P → P → Prop
+class Geometry (Point : Type u) where
+  /-- `B` lies between `A` and `C`. Written `A ─ B ─ C`. -/
+  Bet  : Point → Point → Point → Prop
+  /-- Segment `AB` is as long as segment `CD`. Written `AB ≅ CD`. -/
+  Cong : Point → Point → Point → Point → Prop
 
-/-- `a ─ b ─ c` : `b` lies between `a` and `c`. -/
-notation:50 a:51 " ─ " b:51 " ─ " c:51 => Geometry.Bet a b c
+/-- `A ─ B ─ C` : `B` lies between `A` and `C`. -/
+notation:50 A:51 " ─ " B:51 " ─ " C:51 => Geometry.Bet A B C
 
-/-- `a b ≅ c d` : segment `ab` is as long as segment `cd`.
-(`colGt` stops the notation from swallowing the next line of a proof.) -/
+/-- `AB ≅ CD` : segment `AB` is as long as segment `CD`. -/
+syntax:50 ident " ≅ " ident : term
+macro_rules
+  | `($s:ident ≅ $t:ident) => do
+    let p ← PointNames.expand s 2
+    let q ← PointNames.expand t 2
+    `(Geometry.Cong $(p[0]!) $(p[1]!) $(q[0]!) $(q[1]!))
+
+/-- Fallback for points that aren't plain names: `(f X) Y ≅ C D`.
+(`colGt` stops it from swallowing the next line of a proof.) -/
 syntax:50 term:max ppSpace colGt term:max " ≅ " term:max ppSpace colGt term:max : term
 macro_rules | `($a $b ≅ $c $d) => `(Geometry.Cong $a $b $c $d)
 
-/-- Display `Geometry.Cong a b c d` as `a b ≅ c d` in goals. -/
+/-- Display `Geometry.Cong A B C D` as `AB ≅ CD` in goals. -/
 @[app_unexpander Geometry.Cong]
 def unexpandCong : Lean.PrettyPrinter.Unexpander
-  | `($_ $a $b $c $d) => `($a $b ≅ $c $d)
+  | `($_ $a $b $c $d) =>
+    match PointNames.join #[a, b], PointNames.join #[c, d] with
+    | some s, some t => `($s:ident ≅ $t:ident)
+    | _, _ => `($a $b ≅ $c $d)
   | _ => throw ()
 
 /-! ## The axioms -/
 
 /-- The relations `─ ─` and `≅` obey Tarski's axioms. -/
-class TarskiPlane (P : Type u) [Geometry P] : Prop where
+class TarskiPlane (Point : Type u) [Geometry Point] : Prop where
 
   /-- A1. A segment is as long as itself read backwards. -/
-  cong_pseudo_refl : ∀ a b : P,
-    a b ≅ b a
+  cong_pseudo_refl : ∀ A B : Point,
+    AB ≅ BA
 
-  /-- A2. Two segments both as long as `ab` are as long as each other. -/
-  cong_inner_trans : ∀ a b p q r s : P,
-    a b ≅ p q → a b ≅ r s → p q ≅ r s
+  /-- A2. Two segments both as long as `AB` are as long as each other. -/
+  cong_inner_trans : ∀ A B C D E F : Point,
+    AB ≅ CD → AB ≅ EF → CD ≅ EF
 
   /-- A3. A segment as long as a single point is a single point. -/
-  cong_identity : ∀ a b c : P,
-    a b ≅ c c → a = b
+  cong_identity : ∀ A B C : Point,
+    AB ≅ CC → A = B
 
-  /-- A4. Any segment `qa` can be extended past `a` by any length `bc`. -/
-  segment_construction : ∀ a b c q : P,
-    ∃ x, q ─ a ─ x ∧ a x ≅ b c
+  /-- A4. Any segment `QA` can be extended past `A` by any length `BC`. -/
+  segment_construction : ∀ A B C Q : Point,
+    ∃ X, Q ─ A ─ X ∧ AX ≅ BC
 
-  /-- A5. Five-segment axiom (plays the role of side-angle-side):
-  two matching configurations `a─b─c, d` and `a'─b'─c', d'` have `cd ≅ c'd'`. -/
-  five_segment : ∀ a b c d a' b' c' d' : P, a ≠ b →
-    a ─ b ─ c → a' ─ b' ─ c' →
-    a b ≅ a' b' → b c ≅ b' c' → a d ≅ a' d' → b d ≅ b' d' →
-    c d ≅ c' d'
+  /-- A5. Five-segment axiom (plays the role of side-angle-side): two matching
+  configurations `A─B─C` with `D`, and `A'─B'─C'` with `D'`, have `CD ≅ C'D'`. -/
+  five_segment : ∀ A B C D A' B' C' D' : Point, A ≠ B →
+    A ─ B ─ C → A' ─ B' ─ C' →
+    AB ≅ A'B' → BC ≅ B'C' → AD ≅ A'D' → BD ≅ B'D' →
+    CD ≅ C'D'
 
-  /-- A6. The only point between `a` and `a` is `a`. -/
-  bet_identity : ∀ a b : P,
-    a ─ b ─ a → a = b
+  /-- A6. The only point between `A` and `A` is `A`. -/
+  bet_identity : ∀ A B : Point,
+    A ─ B ─ A → A = B
 
-  /-- A7. Pasch: in a triangle `abc`, the segments from `a` to a point `q`
-  on side `bc`, and from `b` to a point `p` on side `ac`, cross. -/
-  inner_pasch : ∀ a b c p q : P,
-    a ─ p ─ c → b ─ q ─ c → ∃ x, p ─ x ─ b ∧ q ─ x ─ a
+  /-- A7. Pasch: in triangle `ABC`, the segments from `A` to a point `Q`
+  on side `BC`, and from `B` to a point `P` on side `AC`, cross. -/
+  inner_pasch : ∀ A B C P Q : Point,
+    A ─ P ─ C → B ─ Q ─ C → ∃ X, P ─ X ─ B ∧ Q ─ X ─ A
 
   /-- A8. There are three points not on a common line (at least 2 dimensions). -/
-  lower_dim : ∃ a b c : P,
-    ¬(a ─ b ─ c) ∧ ¬(b ─ c ─ a) ∧ ¬(c ─ a ─ b)
+  lower_dim : ∃ A B C : Point,
+    ¬(A ─ B ─ C) ∧ ¬(B ─ C ─ A) ∧ ¬(C ─ A ─ B)
 
   /-- A9. Three points equidistant from two distinct points are on a line
   (at most 2 dimensions). -/
-  upper_dim : ∀ a b c p q : P, p ≠ q →
-    a p ≅ a q → b p ≅ b q → c p ≅ c q →
-    a ─ b ─ c ∨ b ─ c ─ a ∨ c ─ a ─ b
+  upper_dim : ∀ A B C P Q : Point, P ≠ Q →
+    AP ≅ AQ → BP ≅ BQ → CP ≅ CQ →
+    A ─ B ─ C ∨ B ─ C ─ A ∨ C ─ A ─ B
 
-  /-- A10. Euclid's parallel axiom (Tarski's form): through a point `t` inside
-  angle `bac`, some line meets both arms of the angle. -/
-  euclid : ∀ a b c d t : P, a ─ d ─ t → b ─ d ─ c → a ≠ d →
-    ∃ x y, a ─ b ─ x ∧ a ─ c ─ y ∧ x ─ t ─ y
+  /-- A10. Euclid's parallel axiom (Tarski's form): through a point `T` inside
+  angle `BAC`, some line meets both arms of the angle. -/
+  euclid : ∀ A B C D T : Point, A ─ D ─ T → B ─ D ─ C → A ≠ D →
+    ∃ X Y, A ─ B ─ X ∧ A ─ C ─ Y ∧ X ─ T ─ Y
